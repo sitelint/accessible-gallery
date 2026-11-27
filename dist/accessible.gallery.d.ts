@@ -1,4 +1,5 @@
-declare class AccessibleGallery {
+import 'swiped-events';
+export default class AccessibleGallery {
     private previousButton;
     private nextButton;
     private imageReference;
@@ -53,5 +54,3 @@ declare class AccessibleGallery {
     private applyActions;
     init(): void;
 }
-
-export { AccessibleGallery as default };

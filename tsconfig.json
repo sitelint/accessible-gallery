@@ -2,7 +2,6 @@
   "compileOnSave": false,
   "compilerOptions": {
     "allowSyntheticDefaultImports": true,
-    "baseUrl": ".",
     "declaration": true,
     "declarationDir": "dist/",
     "esModuleInterop": true,
@@ -15,8 +14,8 @@
       "dom"
     ],
     "mapRoot": "./dist",
-    "module": "CommonJS",
-    "moduleResolution": "node",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "outDir": "./dist",
@@ -27,7 +26,7 @@
     "skipLibCheck": true,
     "sourceMap": true,
     "strict": true,
-    "target": "ES6",
+    "target": "ESNext",
     "typeRoots": [
       "./node_modules/@types"
     ],
@@ -36,11 +35,12 @@
     ]
   },
   "include": [
-    "./**/*"
+    "./src/**/*"
   ],
   "exclude": [
     "node_modules",
     "**/*.spec.ts",
+    "**/*.test.ts",
     "dist"
   ]
 }

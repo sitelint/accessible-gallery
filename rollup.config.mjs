@@ -1,25 +1,12 @@
 /* eslint-disable no-process-env */
-import typescript from 'rollup-plugin-typescript2';
-import json from 'rollup-plugin-json';
+import esbuild from 'rollup-plugin-esbuild';
+import json from '@rollup/plugin-json';
 import html from 'rollup-plugin-html';
-import resolve from 'rollup-plugin-node-resolve';
+import { nodeResolve } from '@rollup/plugin-node-resolve';
 import commonjs from 'rollup-plugin-commonjs';
 import { terser } from 'rollup-plugin-minification';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { string } from 'rollup-plugin-string';
-import dts from 'rollup-plugin-dts';
-
-const defaults = {
-  compilerOptions: {
-    declaration: true
-  }
-};
-const override = {
-  compilerOptions: {
-    declaration: false,
-    module: 'es6'
-  }
-};
 
 const config = {
   input: 'src/accessible.gallery.ts',
@@ -51,30 +38,14 @@ const config = {
       // if false then skip sourceMap generation for CommonJS modules
       sourceMap: false // Default: true
     }),
-    resolve({
-      preferBuiltins: true
+    nodeResolve(),
+    esbuild({
+      target: 'esnext',
+      tsconfig: './tsconfig.json'
     }),
-    typescript({
-      clean: process.env.BUILD === 'development' || false,
-      declaration: true,
-      exclude: ['*.test*', '**/*.test*', '*.spec*', '**/*.spec*'],
-      objectHashIgnoreUnknownHack: false,
-      tsconfig: './tsconfig.json',
-      tsconfigDefaults: defaults,
-      tsconfigOverride: override
-    }),
-    json()
-  ]
-};
-
-const tsDeclarationsConfig = {
-  input: './src/accessible.gallery.ts',
-  output: [{
-    file: 'dist/accessible.gallery.d.ts',
-    format: 'es'
-  }],
-  plugins: [
-    dts()
+    json({
+      compact: true
+    })
   ]
 };
 
@@ -89,4 +60,4 @@ if (process.env.BUILD === 'development') {
   }));
 }
 
-export default [config, tsDeclarationsConfig];
+export default config;
