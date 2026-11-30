@@ -1,4 +1,3 @@
-// eslint.config.js
 import tseslint from '@typescript-eslint/eslint-plugin';
 import tsparser from '@typescript-eslint/parser';
 import importPlugin from 'eslint-plugin-import';
@@ -6,25 +5,23 @@ import markdownPlugin from 'eslint-plugin-markdown';
 import pluginSecurity from 'eslint-plugin-security';
 
 export default [
-  // Include eslint-plugin-security recommended rules
   pluginSecurity.configs.recommended,
   {
     files: ['src/**/*.{js,mjs,cjs,ts,mts,cts}'],
     ignores: [
-      '**/*.d.ts', // exclude declaration files
-      '**/*.md', // exclude markdown
+      '**/*.d.ts',
+      '**/*.md',
       'dist/**',
       'node_modules/**'
     ],
     languageOptions: {
-      ecmaVersion: 2017,
+      ecmaVersion: 2024,
       globals: {
         __dirname: 'readonly',
         __filename: 'readonly',
         Buffer: 'readonly',
         console: 'readonly',
         exports: 'writable',
-        global: 'readonly',
         module: 'writable',
         process: 'readonly',
         require: 'readonly'
@@ -84,7 +81,8 @@ export default [
       }],
       'init-declarations': 'off',
       'key-spacing': ['error', {
-        beforeColon: false, afterColon: true
+        afterColon: true,
+        beforeColon: false
       }],
       'keyword-spacing': 'error',
       'linebreak-style': 'off',
@@ -104,13 +102,9 @@ export default [
         'error',
         {
           capIsNew: false,
-          capIsNewExceptions: [
-            // whitelist jQuery helpers that you use
-            'Event',
-            'Deferred'
-          ],
-          newIsCap: true, // still require constructors to start with a capital letter
-          newIsCapExceptions: [] // (keep empty unless you need exceptions)
+          capIsNewExceptions: [],
+          newIsCap: true,
+          newIsCapExceptions: []
         }
       ],
       'new-parens': 'error',
@@ -166,7 +160,9 @@ export default [
       'no-mixed-requires': [1, true],
       'no-mixed-spaces-and-tabs': ['error', 'smart-tabs'],
       'no-multiple-empty-lines': ['error', {
-        max: 2, maxEOF: 0, maxBOF: 0
+        max: 2,
+        maxBOF: 0,
+        maxEOF: 0
       }],
       'no-multi-spaces': 'error',
       'no-multi-str': 'error',
@@ -225,29 +221,33 @@ export default [
       'no-var': 'error',
       'no-void': 'off',
       'no-warning-comments': ['warn', {
-        terms: ['fixme'], location: 'start'
+        location: 'start',
+        terms: ['fixme']
       }],
       'no-with': 'error',
       'object-curly-newline': [
         'error',
         {
+          ExportDeclaration: 'never',
+          ImportDeclaration: {
+            multiline: true,
+            minProperties: 4
+          },
           ObjectExpression: {
-            multiline: true, minProperties: 1
+            multiline: true,
+            minProperties: 1
           },
           ObjectPattern: {
             multiline: true
-          },
-          ImportDeclaration: {
-            multiline: true, minProperties: 4
-          },
-          ExportDeclaration: 'never'
+          }
         }
       ],
       'object-curly-spacing': [
         'error',
         'always',
         {
-          objectsInObjects: false, arraysInObjects: false
+          arraysInObjects: false,
+          objectsInObjects: false
         }
       ],
       'object-shorthand': 'off',
@@ -257,21 +257,29 @@ export default [
       'padding-line-between-statements': [
         'error',
         {
-          blankLine: 'always', prev: '*', next: 'return'
+          blankLine: 'always',
+          next: 'return',
+          prev: '*'
         },
         {
-          blankLine: 'always', prev: ['const', 'let', 'var'], next: '*'
+          blankLine: 'always',
+          next: '*',
+          prev: ['const', 'let', 'var']
         },
         {
           blankLine: 'any',
-          prev: ['const', 'let', 'var'],
-          next: ['const', 'let', 'var']
+          next: ['const', 'let', 'var'],
+          prev: ['const', 'let', 'var']
         },
         {
-          blankLine: 'always', prev: 'directive', next: '*'
+          blankLine: 'always',
+          next: '*',
+          prev: 'directive'
         },
         {
-          blankLine: 'any', prev: 'directive', next: 'directive'
+          blankLine: 'any',
+          next: 'directive',
+          prev: 'directive'
         }
       ],
       'prefer-arrow-callback': 'error',
@@ -288,7 +296,8 @@ export default [
       'require-await': 'error',
       semi: ['error', 'always'],
       'semi-spacing': ['error', {
-        before: false, after: true
+        after: true,
+        before: false
       }],
       'semi-style': ['error', 'last'],
       'sort-keys': ['error', 'asc', {
@@ -298,11 +307,13 @@ export default [
       'spaced-comment': ['error', 'always'],
       'space-in-parens': ['error', 'never'],
       'space-unary-ops': ['error', {
-        words: true, nonwords: false
+        nonwords: false,
+        words: true
       }],
       strict: ['error', 'never'], // We are using alwaysStrict=true as a compiler option of TS
       'switch-colon-spacing': ['error', {
-        after: true, before: false
+        after: true,
+        before: false
       }],
       'template-curly-spacing': 'error',
       'use-isnan': 'error',
@@ -319,36 +330,25 @@ export default [
       '@typescript-eslint/explicit-member-accessibility': 'off',
       '@typescript-eslint/naming-convention': [
         'error',
-
-        // Allow the DOM interface named 'Window'
         {
-          selector: 'interface',
-          format: ['PascalCase'],
           filter: {
-            regex: '^Window$', match: true
-          }
-        },
-
-        // Allow calls like $.Event(), $.Deferred(), …
-        {
-          selector: 'function',
+            match: true,
+            regex: '^Window$'
+          },
           format: ['PascalCase'],
-          modifiers: ['global'],
-          filter: {
-            regex: '^(Event|Deferred|Ajax|getJSON|post|get|each|map)$',
-            match: true
-          }
+          selector: 'interface'
         },
         {
-          selector: 'interface',
-          format: ['PascalCase'],
           custom: {
-            regex: '^I[A-Z]', match: true
-          }
+            match: true,
+            regex: '^I[A-Z]'
+          },
+          format: ['PascalCase'],
+          selector: 'interface'
         },
         {
-          selector: 'class',
-          format: ['PascalCase']
+          format: ['PascalCase'],
+          selector: 'class'
         }
       ],
       '@typescript-eslint/no-array-constructor': 'error',

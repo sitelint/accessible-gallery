@@ -18,7 +18,7 @@ npm install @sitelintcode/accessible-gallery --save
 
 ```html
   <ul class="accessible-gallery" data-accessible-gallery
-      data-accessible-gallery-config='{"galleryTitle":"Gallery of images in a modal dialog","loadingMessage":"The image is being loaded","closeButtonMessage":"Close gallery", "previousImage":"Previous","nextImage":"Next", "closeButton":"Close dialog"}'>
+      data-accessible-gallery-config='{"closeButtonMessage":"Close gallery","galleryTitle":"Gallery of images in a modal dialog","loadingMessage":"The image is being loaded","nextImage":"Next","previousImage":"Previous"}'>
 
       <li class="accessible-gallery__item" data-accessible-gallery-item>
         <a href="#no_image" data-accessible-gallery-link>
@@ -44,7 +44,7 @@ npm install @sitelintcode/accessible-gallery --save
 3. Use:
 
 ```javascript
-  import AccessibleGallery from '@sitelint/accessible-gallery';
+  import AccessibleGallery from '@sitelintcode/accessible-gallery';
 
   const accessibleGallery = new AccessibleGallery();
 
@@ -55,11 +55,12 @@ npm install @sitelintcode/accessible-gallery --save
 
 ### Features
 
-1. The gallery supports [image preloding](https://developer.mozilla.org/en-US/docs/Web/HTML/Link_types/preload) for previous / next image using.
+1. The gallery supports [image preloading](https://developer.mozilla.org/en-US/docs/Web/HTML/Link_types/preload) for previous / next image using.
 2. While loading the image the message is being displayed to give a feedback when loading image takes more than 1 second. The message appears with 1 second delay to avoid "blinking" when the image is loaded faster than 1 second.
 3. The gallery should be fully responsive and adapt to all viewport sizes.
 4. Gallery supports [base64 encoded images](https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/Data_URLs). Example: `src="data:image/png;base64,..."`.
 5. The left/right swipe gesture is supported. Very useful on mobile devices.
+6. When `data-accessible-gallery-item-caption` is missing or empty, the image `alt` becomes the `figcaption` text and the rendered image gets `alt=""` to avoid duplicate screen-reader announcements.
 
 ### Technical
 
@@ -75,15 +76,28 @@ Optionally you may want to set custom messages, e.g. for localisation purpose. A
 
 ```json
 {
-  "galleryTitle": "Gallery of images in a modal dialog",
-  "loadingMessage": "The image is being loaded",
   "closeButtonMessage": "Close gallery",
-  "previousImage": "Previous",
+  "fitCaptionToImageWidth": true,
+  "galleryLabel": "Image gallery",
+  "galleryTitle": "Gallery of images in a modal dialog",
+  "galleryType": "modal",
+  "imageCountLabel": "{current} of {total}",
+  "loadingMessage": "The image is being loaded",
+  "navigationLabel": "Go to previous or next image",
   "nextImage": "Next",
-  "closeButton": "Close dialog"
+  "nextImageLabel": "Next image: {alt}",
+  "previousImage": "Previous",
+  "previousImageLabel": "Previous image: {alt}",
+  "scrollNextThumbnails": "Scroll thumbnails forward",
+  "scrollPreviousThumbnails": "Scroll thumbnails backward",
+  "thumbnailLabel": "{alt}, image {current} of {total}"
 }
 ```
 **Note**: above config is being stored as a valid JSON string under attribute `data-accessible-gallery-config`.
+
+`galleryType` accepts `modal` (default) or `inline`. `inline` renders the gallery directly in the page.
+
+`previousImageLabel` and `nextImageLabel` set the accessible names for image navigation buttons. `{alt}` is replaced with the target image's `alt` value.
 
 ### Mini thumbnails (tiny image preview)
 
@@ -98,6 +112,29 @@ This `<img loading="lazy" alt="Castelmezzano by night" src="images/castelmezzano
 ### Can I use other languages than english?
 
 Yes. See above "Options".
+
+## Inline gallery mode
+
+Inline mode renders the gallery directly in the page instead of opening the modal dialog immediately. The modal dialog is still available by activating the large image.
+
+Enable it with `galleryType` in `data-accessible-gallery-config`:
+
+```html
+<ul class="accessible-gallery" data-accessible-gallery
+  data-accessible-gallery-config='{"galleryType":"inline"}'>
+  ...
+</ul>
+```
+
+The legacy `data-accessible-gallery-inline` attribute and config value `"inline": true` are still supported. Constructor and `init()` options are not used; configure galleries in HTML attributes only.
+
+### Inline gallery features
+
+1. Large image with previous and next navigation and image count.
+2. One-row scrollable thumbnails with scroll controls.
+3. Thumbnail selection updates the large image and selected state.
+4. Roving keyboard focus and screen-reader position labels.
+5. `fitCaptionToImageWidth` (config attribute) makes the inline `figcaption` width match the rendered image width. Enabled by default; set it to `false` in `data-accessible-gallery-config` to opt out.
 
 ## Contributing
 
