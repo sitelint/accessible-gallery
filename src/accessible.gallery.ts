@@ -6,11 +6,12 @@ import { CommonUtilities } from './utilities/common.utilities';
 
 const ARIA_ATOMIC = 'aria-atomic';
 const ARIA_CURRENT = 'aria-current';
+const ARIA_HIDDEN = 'aria-hidden';
 const ARIA_LABEL = 'aria-label';
 const ARIA_LIVE = 'aria-live';
 const ARIA_SELECTED = 'aria-selected';
-const ARROW_LEFT_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left-circle-fill" viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0m3.5 7.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5z"/></svg>`;
-const ARROW_RIGHT_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle-fill" viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0M4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5z"/></svg>`;
+const ARROW_LEFT_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"/></svg>`;
+const ARROW_RIGHT_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/></svg>`;
 const CURSOR_PROGRESS_CLASS = 'cursor-progress';
 const DEFAULT_CLOSE_BUTTON_MESSAGE = 'Close dialog';
 const DEFAULT_GALLERY_LABEL = 'Image gallery';
@@ -31,6 +32,8 @@ const GALLERY_ACTIVE_CLASS = 'accessible-gallery-active';
 const GALLERY_ATTRIBUTE = 'data-accessible-gallery';
 const GALLERY_CAPTION_ATTRIBUTE = 'data-accessible-gallery-item-caption';
 const GALLERY_CONFIG_ATTRIBUTE = 'data-accessible-gallery-config';
+const GALLERY_FIGURE_HEIGHT_ATTRIBUTE = 'data-accessible-gallery-figure-height';
+const GALLERY_FIGURE_WIDTH_ATTRIBUTE = 'data-accessible-gallery-figure-width';
 const GALLERY_IMAGE_HEIGHT_ATTRIBUTE = 'data-accessible-gallery-image-height';
 const GALLERY_IMAGE_WIDTH_ATTRIBUTE = 'data-accessible-gallery-image-width';
 const GALLERY_INLINE_ATTRIBUTE = 'data-accessible-gallery-inline';
@@ -262,15 +265,15 @@ export default class AccessibleGallery {
       return value;
     };
 
-    const configWidth: string | null = normalizeSize(config.imageWidth ?? container.getAttribute(GALLERY_IMAGE_WIDTH_ATTRIBUTE) ?? null);
-    const configHeight: string | null = normalizeSize(config.imageHeight ?? container.getAttribute(GALLERY_IMAGE_HEIGHT_ATTRIBUTE) ?? null);
+    const configWidth: string | null = normalizeSize(config.figureWidth ?? config.imageWidth ?? container.getAttribute(GALLERY_FIGURE_WIDTH_ATTRIBUTE) ?? container.getAttribute(GALLERY_IMAGE_WIDTH_ATTRIBUTE) ?? null);
+    const configHeight: string | null = normalizeSize(config.figureHeight ?? config.imageHeight ?? container.getAttribute(GALLERY_FIGURE_HEIGHT_ATTRIBUTE) ?? container.getAttribute(GALLERY_IMAGE_HEIGHT_ATTRIBUTE) ?? null);
 
     if (configWidth !== null) {
-      imageContainer.style.width = configWidth;
+      imageContainer.style.setProperty('--accessible-gallery-figure-width', configWidth);
     }
 
     if (configHeight !== null) {
-      imageContainer.style.height = configHeight;
+      imageContainer.style.setProperty('--accessible-gallery-figure-height', configHeight);
     }
 
     const nav: HTMLElement = document.createElement('nav');
@@ -333,8 +336,8 @@ export default class AccessibleGallery {
     thumbnailsWrapper.appendChild(viewport);
     thumbnailsWrapper.appendChild(scrollNextButton);
 
+    imageContainer.appendChild(nav);
     root.appendChild(imageContainer);
-    root.appendChild(nav);
     root.appendChild(thumbnailsWrapper);
 
     if (container.parentNode === null) {
@@ -503,9 +506,17 @@ export default class AccessibleGallery {
       this.inlineCaptionObservers.delete(imageContainer);
     }
 
+    const image: HTMLImageElement | null = imageContainer.querySelector('img');
+    const caption: HTMLElement | null = imageContainer.querySelector('figcaption');
+    const actions: HTMLElement | null = imageContainer.querySelector<HTMLElement>('.accessible-gallery-inline__actions');
+
     if (fitCaption === false) {
       imageContainer.classList.remove(FIT_CAPTION_CLASS);
+    } else if (caption !== null) {
+      imageContainer.classList.add(FIT_CAPTION_CLASS);
+    }
 
+    if (image === null || (fitCaption === false && actions === null)) {
       const existingStyle: HTMLStyleElement | undefined = this.inlineCaptionStyles.get(imageContainer);
 
       if (existingStyle !== undefined) {
@@ -516,19 +527,13 @@ export default class AccessibleGallery {
       return;
     }
 
-    const image: HTMLImageElement | null = imageContainer.querySelector('img');
-    const caption: HTMLElement | null = imageContainer.querySelector('figcaption');
-
-    if (image === null || caption === null) {
-      return;
-    }
-
-    imageContainer.classList.add(FIT_CAPTION_CLASS);
-
     const captionClass: string = CommonUtilities.createUniqueDOMId('accessible_gallery_caption_fit');
+    const actionsSelector: string = `[id="${imageContainer.id}"] > .accessible-gallery-inline__actions`;
 
-    caption.id = captionClass;
-    caption.classList.add(captionClass);
+    if (fitCaption !== false && caption !== null) {
+      caption.id = captionClass;
+      caption.classList.add(captionClass);
+    }
 
     let captionStyle: HTMLStyleElement | undefined = this.inlineCaptionStyles.get(imageContainer);
 
@@ -541,29 +546,38 @@ export default class AccessibleGallery {
 
     const styleElement: HTMLStyleElement = captionStyle;
 
-    const updateCaptionWidth = (): void => {
+    const updateWidths = (): void => {
       const imageRect: DOMRect = image.getBoundingClientRect();
       const imageAspectRatio: number = image.naturalHeight > 0 ? image.naturalWidth / image.naturalHeight : 0;
       const renderedImageWidth: number = imageAspectRatio > 0
         ? globalThis.Math.min(imageRect.width, imageRect.height * imageAspectRatio)
         : imageRect.width;
+      const rules: string[] = [];
 
-      styleElement.textContent = `.${captionClass} { width: ${renderedImageWidth}px; }`;
+      if (fitCaption !== false && caption !== null) {
+        rules.push(`.${captionClass} { width: ${renderedImageWidth}px; }`);
+      }
+
+      if (actions !== null) {
+        rules.push(`${actionsSelector} { width: ${renderedImageWidth}px; }`);
+      }
+
+      styleElement.textContent = rules.join('\n');
     };
 
     const ResizeObserverConstructor: typeof ResizeObserver | undefined = globalThis.ResizeObserver;
 
     if (ResizeObserverConstructor !== undefined) {
-      const observer: ResizeObserver = new ResizeObserverConstructor(updateCaptionWidth);
+      const observer: ResizeObserver = new ResizeObserverConstructor(updateWidths);
 
       observer.observe(image);
       this.inlineCaptionObservers.set(imageContainer, observer);
     }
 
-    image.addEventListener('load', updateCaptionWidth, { once: true });
+    image.addEventListener('load', updateWidths, { once: true });
 
     if (image.complete) {
-      globalThis.requestAnimationFrame(updateCaptionWidth);
+      globalThis.requestAnimationFrame(updateWidths);
     }
   }
 
@@ -737,7 +751,10 @@ export default class AccessibleGallery {
     }
   }
 
-  private handleInlineNavigation(container: HTMLElement, offset: number): void {
+  private handleInlineNavigation(container: HTMLElement, offset: number, event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+
     this.updateInlineView(container, this.getInlineCurrentIndex(container) + offset);
   }
 
@@ -1062,6 +1079,39 @@ export default class AccessibleGallery {
     document.body.classList.add(CURSOR_PROGRESS_CLASS);
   }
 
+  private setInlineCount(count: HTMLElement, current: number, total: number, template: string): void {
+    const currentToken = '{current}';
+    const totalToken = '{total}';
+    const currentPosition: number = template.indexOf(currentToken);
+    const totalPosition: number = template.indexOf(totalToken);
+    let separator: string = 'of';
+
+    if (currentPosition >= 0 && totalPosition > currentPosition) {
+      const templateSeparator: string = template.slice(currentPosition + currentToken.length, totalPosition).trim();
+
+      if (templateSeparator.length > 0) {
+        separator = templateSeparator;
+      }
+    }
+
+    const hiddenSeparator: HTMLElement = document.createElement('span');
+
+    hiddenSeparator.className = VISUALLY_HIDDEN_CLASS;
+    hiddenSeparator.textContent = separator;
+
+    const visibleSeparator: HTMLElement = document.createElement('span');
+
+    visibleSeparator.setAttribute(ARIA_HIDDEN, TRUE);
+    visibleSeparator.textContent = '/';
+
+    count.replaceChildren(
+      document.createTextNode(`${current} `),
+      hiddenSeparator,
+      visibleSeparator,
+      document.createTextNode(` ${total}`)
+    );
+  }
+
   private setNavigationButtonLabel(button: HTMLElement, template: string, alt: string): void {
     const label: string = this.formatTemplate(template, { alt });
 
@@ -1271,8 +1321,6 @@ export default class AccessibleGallery {
       return;
     }
 
-    imageContainer.innerHTML = '';
-
     const galleryButton: HTMLElement | null = items[index]?.querySelector<HTMLElement>(`[${GALLERY_LINK_ATTRIBUTE}]`) ?? null;
     const image: HTMLImageElement | null = galleryButton?.querySelector<HTMLImageElement>('img') ?? null;
 
@@ -1283,10 +1331,7 @@ export default class AccessibleGallery {
     this.createFigureWithImage(image, galleryButton.dataset.src, imageContainer, 'accessible_gallery_inline_image');
     this.fitInlineCaptionToImage(imageContainer);
 
-    count.textContent = this.formatTemplate(this.getLabel(config.imageCountLabel, DEFAULT_IMAGE_COUNT_LABEL), {
-      current: index + 1,
-      total: items.length
-    });
+    this.setInlineCount(count, index + 1, items.length, this.getLabel(config.imageCountLabel, DEFAULT_IMAGE_COUNT_LABEL));
 
     const buttons: NodeListOf<HTMLButtonElement> = root.querySelectorAll<HTMLButtonElement>(`.${INLINE_THUMBNAIL_CLASS}`);
 

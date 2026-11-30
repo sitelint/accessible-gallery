@@ -5,6 +5,10 @@ $name-space: "accessible_gallery";
 // Colors
 $color-1: #fff;
 $color-2: #000;
+$color-3: #343434;
+$color-4: #c9c9c9;
+$color-5: #e6e9ec;
+
 $color-1-alpha-10: color.change($color-1, $alpha: 0.1);
 $color-1-alpha-55: color.change($color-1, $alpha: 0.55);
 $color-1-alpha-75: color.change($color-1, $alpha: 0.75);
@@ -29,8 +33,8 @@ $padding: 1rem;
 
 // Sizes
 $gallery-icon-size: 15px;
-$gallery-inline-button-size: 32px;
-$gallery-modal-button-size: 30px;
+$gallery-inline-button-size: 44px;
+$gallery-modal-button-size: 32px;
 $gallery-scrollbar-height: 8px;
 $gallery-shadow-blur: 8px;
 $gallery-thumbnail-gap: 10px;

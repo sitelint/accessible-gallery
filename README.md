@@ -77,6 +77,8 @@ Optionally you may want to set custom messages, e.g. for localisation purpose. A
 ```json
 {
   "closeButtonMessage": "Close gallery",
+  "figureHeight": "520px",
+  "figureWidth": "690px",
   "fitCaptionToImageWidth": true,
   "galleryLabel": "Image gallery",
   "galleryTitle": "Gallery of images in a modal dialog",
@@ -96,6 +98,8 @@ Optionally you may want to set custom messages, e.g. for localisation purpose. A
 **Note**: above config is being stored as a valid JSON string under attribute `data-accessible-gallery-config`.
 
 `galleryType` accepts `modal` (default) or `inline`. `inline` renders the gallery directly in the page.
+
+`figureWidth` and `figureHeight` set the inline gallery figure size. Defaults are `690px` and `520px`. They can also be set with `data-accessible-gallery-figure-width` and `data-accessible-gallery-figure-height` on the gallery root. The large image is fitted inside the figure.
 
 `previousImageLabel` and `nextImageLabel` set the accessible names for image navigation buttons. `{alt}` is replaced with the target image's `alt` value.
 
@@ -132,7 +136,7 @@ The legacy `data-accessible-gallery-inline` attribute and config value `"inline"
 
 ### Inline gallery features
 
-1. Large image with previous and next navigation and image count.
+1. Large image fitted inside a configurable figure, with previous and next navigation and image count.
 2. One-row scrollable thumbnails with scroll controls.
 3. Thumbnail selection updates the large image and selected state.
 4. Roving keyboard focus and screen-reader position labels.

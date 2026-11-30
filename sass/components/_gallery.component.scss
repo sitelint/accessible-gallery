@@ -105,7 +105,7 @@
   }
 
   &__close-button {
-    background: $color-1;
+    background: transparent;
     border: 0;
     border-radius: 50%;
     height: $gallery-modal-button-size;
@@ -316,6 +316,8 @@
 }
 
 .accessible-gallery-inline {
+  --accessible-gallery-figure-height: 520px;
+  --accessible-gallery-figure-width: 690px;
   --accessible-gallery-scrollbar-thumb: #{$color-2-alpha-55};
   --accessible-gallery-scrollbar-thumb-hover: #{$color-2-alpha-75};
   --accessible-gallery-scrollbar-track: #{$color-2-alpha-10};
@@ -335,20 +337,23 @@
     img {
       aspect-ratio: auto;
       display: block;
-      height: 450px;
-      max-height: 70vh;
-      max-width: 100%;
+      flex: 1 1 auto;
+      height: 100%;
+      min-height: 0;
       object-fit: contain;
       object-position: center;
+      width: 100%;
     }
 
     figure {
       display: flex;
       flex-direction: column;
+      height: var(--accessible-gallery-figure-height);
       justify-content: center;
       margin: 0;
+      max-width: 100%;
       position: relative;
-      width: 100%;
+      width: var(--accessible-gallery-figure-width);
 
       figcaption {
         background: $color-2-alpha-75;
@@ -373,24 +378,52 @@
 
   &__actions {
     align-items: center;
+    bottom: 0;
+    box-sizing: border-box;
     display: flex;
-    gap: 1rem;
-    justify-content: center;
+    justify-content: space-between;
+    left: 50%;
+    padding-inline: 0.5rem;
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    width: 100%;
+    z-index: 1;
+  }
 
-    button {
-      align-items: center;
-      border-radius: 50%;
-      border: 0;
-      display: inline-flex;
-      height: $gallery-inline-button-size;
-      justify-content: center;
-      width: $gallery-inline-button-size;
+  &__actions button,
+  &__scroll-previous,
+  &__scroll-next {
+    align-items: center;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    display: inline-flex;
+    flex-shrink: 0;
+    height: $gallery-inline-button-size;
+    justify-content: center;
+    width: $gallery-inline-button-size;
+
+    &:disabled {
+      opacity: 0.4;
     }
   }
 
+  &__actions button {
+    pointer-events: auto;
+  }
+
   &__count {
-    color: inherit;
-    font-weight: 600;
+    background: $color-1;
+    border: 1px solid $color-5;
+    border-radius: 20px;
+    bottom: 12px;
+    color: $color-3;
+    font-size: 14px;
+    font-weight: 400;
+    padding: 4px 12px;
+    position: absolute;
+    right: 12px;
   }
 
   &__thumbnails {
@@ -473,22 +506,6 @@
       }
     }
   }
-
-  &__scroll-previous,
-  &__scroll-next {
-    align-items: center;
-    border-radius: 50%;
-    border: 0;
-    display: inline-flex;
-    flex-shrink: 0;
-    height: $gallery-inline-button-size;
-    justify-content: center;
-    width: $gallery-inline-button-size;
-
-    &:disabled {
-      opacity: 0.4;
-    }
-  }
 }
 
 @media (prefers-color-scheme: light) {
@@ -533,11 +550,7 @@
       }
     }
 
-    &__actions button {
-      background: $color-2;
-      color: $color-1;
-    }
-
+    &__actions button,
     &__scroll-previous,
     &__scroll-next {
       background: $color-1;
@@ -562,10 +575,12 @@
 
     color-scheme: dark;
 
+    &__actions button,
     &__scroll-previous,
     &__scroll-next {
-      background: $color-2;
-      color: $color-1;
+      background: $color-1;
+      border-color: $color-4;
+      color: $color-3;
     }
 
     &__thumbnails ul li button.is-selected {

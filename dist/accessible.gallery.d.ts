@@ -77,6 +77,7 @@ export default class AccessibleGallery {
     private renderInlineThumbnail;
     private renderInlineThumbnails;
     private setCursorToProgress;
+    private setInlineCount;
     private setNavigationButtonLabel;
     private setupAllEventListeners;
     private showImage;

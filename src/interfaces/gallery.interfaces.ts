@@ -1,5 +1,7 @@
 export interface IAccessibleGalleryConfig {
   closeButtonMessage: string;
+  figureHeight?: string;
+  figureWidth?: string;
   fitCaptionToImageWidth?: boolean;
   galleryLabel?: string;
   galleryTitle: string;
