@@ -128,6 +128,8 @@ Enable it with `galleryType` in `data-accessible-gallery-config`:
 
 The legacy `data-accessible-gallery-inline` attribute and config value `"inline": true` are still supported. Constructor and `init()` options are not used; configure galleries in HTML attributes only.
 
+`data-accessible-gallery-link` may be a `<button>` or an `<a>`. Activating it opens the modal without following the link's `href`.
+
 ### Inline gallery features
 
 1. Large image with previous and next navigation and image count.

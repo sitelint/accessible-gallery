@@ -130,7 +130,7 @@ export default class AccessibleGallery {
   }
 
   private assignUniqueId(galleryItem: HTMLElement): void {
-    const galleryButton: HTMLButtonElement | null = galleryItem.querySelector<HTMLButtonElement>(`[${GALLERY_LINK_ATTRIBUTE}]`);
+    const galleryButton: HTMLElement | null = galleryItem.querySelector<HTMLElement>(`[${GALLERY_LINK_ATTRIBUTE}]`);
 
     if (galleryButton === null) {
       return;
@@ -177,7 +177,7 @@ export default class AccessibleGallery {
       return;
     }
 
-    gallery.querySelectorAll<HTMLButtonElement>(`[${GALLERY_LINK_ATTRIBUTE}]`).forEach(this.registerGalleryLink.bind(this));
+    gallery.querySelectorAll<HTMLElement>(`[${GALLERY_LINK_ATTRIBUTE}]`).forEach(this.registerGalleryLink.bind(this));
   }
 
   private createFigureWithImage(image: HTMLImageElement, altSource: string | undefined, appendTarget: Element, imageId: string | null): void {
@@ -427,10 +427,10 @@ export default class AccessibleGallery {
     this.modalInnerContainer.appendChild(this.loadingMessageContainer);
   }
 
-  private createThumbnail(target: HTMLButtonElement | null, list: HTMLElement, image: HTMLImageElement, index: number): void {
+  private createThumbnail(target: HTMLElement | null, list: HTMLElement, image: HTMLImageElement, index: number): void {
     const thumbnailSrc: string | null = image.getAttribute(GALLERY_THUMBNAIL_ATTRIBUTE);
     const caption: string | null = image.getAttribute(GALLERY_CAPTION_ATTRIBUTE);
-    const galleryLinkButton: HTMLButtonElement | null = image.closest(`[${GALLERY_LINK_ATTRIBUTE}]`);
+    const galleryLinkButton: HTMLElement | null = image.closest(`[${GALLERY_LINK_ATTRIBUTE}]`);
 
     if (thumbnailSrc === null || galleryLinkButton === null) {
       return;
@@ -465,7 +465,7 @@ export default class AccessibleGallery {
     list.appendChild(li);
   }
 
-  private createThumbnailsList(target: HTMLButtonElement | null = null): void {
+  private createThumbnailsList(target: HTMLElement | null = null): void {
     if (this.galleryContainer === null) {
       return;
     }
@@ -685,8 +685,13 @@ export default class AccessibleGallery {
     }
   }
 
-  private handleGalleryLinkClick(button: HTMLButtonElement, _event?: Event): void {
-    this.handleOpenAction(button);
+  private handleGalleryLinkClick(link: HTMLElement, event?: Event): void {
+    if (event !== undefined) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+    this.handleOpenAction(link);
   }
 
   private handleImageNavigationAction(event: Event): void {
@@ -717,15 +722,18 @@ export default class AccessibleGallery {
     event.preventDefault();
   }
 
-  private handleInlineImageClick(container: HTMLElement): void {
+  private handleInlineImageClick(container: HTMLElement, event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+
     this.galleryContainer = container;
     this.allGalleryItems = this.getInlineItems(container);
     this.currentGalleryItemIndex = this.getInlineCurrentIndex(container);
 
-    const selectedButton: HTMLButtonElement | null = this.allGalleryItems[this.currentGalleryItemIndex]?.querySelector<HTMLButtonElement>(`[${GALLERY_LINK_ATTRIBUTE}]`) ?? null;
+    const selectedLink: HTMLElement | null = this.allGalleryItems[this.currentGalleryItemIndex]?.querySelector<HTMLElement>(`[${GALLERY_LINK_ATTRIBUTE}]`) ?? null;
 
-    if (selectedButton !== null) {
-      this.handleOpenAction(selectedButton, container);
+    if (selectedLink !== null) {
+      this.handleOpenAction(selectedLink, container);
     }
   }
 
@@ -789,7 +797,7 @@ export default class AccessibleGallery {
     }
   }
 
-  private handleOpenAction(target: HTMLButtonElement, container?: HTMLElement): void {
+  private handleOpenAction(target: HTMLElement, container?: HTMLElement): void {
     const galleryContainer: HTMLElement | null = container === undefined ? target.closest<HTMLElement>(`[${GALLERY_ATTRIBUTE}]`) : container;
 
     if (galleryContainer === null) {
@@ -859,7 +867,7 @@ export default class AccessibleGallery {
       return;
     }
 
-    const button: HTMLButtonElement | null = item.querySelector(`[${GALLERY_LINK_ATTRIBUTE}]`);
+    const button: HTMLElement | null = item.querySelector(`[${GALLERY_LINK_ATTRIBUTE}]`);
     const buttonThumbnail: HTMLImageElement | null = button?.querySelector('img') ?? null;
 
     if (button === null || buttonThumbnail === null || this.modalInnerContainerWithImage === null) {
@@ -899,7 +907,7 @@ export default class AccessibleGallery {
       nextGalleryItemIndex = 0;
     }
 
-    const galleryButton: HTMLButtonElement | null = this.allGalleryItems[nextGalleryItemIndex]?.querySelector<HTMLButtonElement>(`[${GALLERY_LINK_ATTRIBUTE}]`) ?? null;
+    const galleryButton: HTMLElement | null = this.allGalleryItems[nextGalleryItemIndex]?.querySelector<HTMLElement>(`[${GALLERY_LINK_ATTRIBUTE}]`) ?? null;
 
     if (galleryButton !== null) {
       this.preloadImage(galleryButton.dataset.src ?? '');
@@ -913,17 +921,17 @@ export default class AccessibleGallery {
       nextGalleryItemIndex = this.allGalleryItems.length - 1;
     }
 
-    const galleryButton: HTMLButtonElement | null = this.allGalleryItems[nextGalleryItemIndex]?.querySelector<HTMLButtonElement>(`[${GALLERY_LINK_ATTRIBUTE}]`) ?? null;
+    const galleryButton: HTMLElement | null = this.allGalleryItems[nextGalleryItemIndex]?.querySelector<HTMLElement>(`[${GALLERY_LINK_ATTRIBUTE}]`) ?? null;
 
     if (galleryButton !== null) {
       this.preloadImage(galleryButton.dataset.src ?? '');
     }
   }
 
-  private registerGalleryLink(button: HTMLButtonElement): void {
-    const handleOpen: EventListener = this.handleGalleryLinkClick.bind(this, button);
+  private registerGalleryLink(link: HTMLElement): void {
+    const handleOpen: EventListener = this.handleGalleryLinkClick.bind(this, link);
 
-    button.addEventListener('click', handleOpen);
+    link.addEventListener('click', handleOpen);
   }
 
   private registerThumbnailHandler(thumbnail: HTMLButtonElement): void {
@@ -1008,7 +1016,7 @@ export default class AccessibleGallery {
   }
 
   private renderInlineThumbnail(container: HTMLElement, list: HTMLElement, config: IAccessibleGalleryConfig, item: HTMLElement, index: number): void {
-    const galleryButton: HTMLButtonElement | null = item.querySelector<HTMLButtonElement>(`[${GALLERY_LINK_ATTRIBUTE}]`);
+    const galleryButton: HTMLElement | null = item.querySelector<HTMLElement>(`[${GALLERY_LINK_ATTRIBUTE}]`);
     const image: HTMLImageElement | null = galleryButton?.querySelector<HTMLImageElement>('img') ?? null;
 
     if (galleryButton === null || image === null) {
@@ -1091,7 +1099,7 @@ export default class AccessibleGallery {
     this.allThumbnailButtons.forEach(this.registerThumbnailHandler.bind(this));
   }
 
-  private showImage(target: HTMLButtonElement): void {
+  private showImage(target: HTMLElement): void {
     if (this.galleryContainer === null) {
       return;
     }
@@ -1200,7 +1208,7 @@ export default class AccessibleGallery {
       return;
     }
 
-    const targetImageButton: HTMLButtonElement | null = this.galleryContainer.querySelector<HTMLButtonElement>(`[${GALLERY_LINK_ID_ATTRIBUTE}="${targetThumbnail.dataset.accessibleGalleryLinkId}"]`);
+    const targetImageButton: HTMLElement | null = this.galleryContainer.querySelector<HTMLElement>(`[${GALLERY_LINK_ID_ATTRIBUTE}="${targetThumbnail.dataset.accessibleGalleryLinkId}"]`);
     const targetImageLiItem: HTMLLIElement | null = targetImageButton?.closest<HTMLLIElement>(`[${GALLERY_ITEM_ATTRIBUTE}]`) ?? null;
 
     if (targetImageLiItem === null) {
@@ -1265,7 +1273,7 @@ export default class AccessibleGallery {
 
     imageContainer.innerHTML = '';
 
-    const galleryButton: HTMLButtonElement | null = items[index]?.querySelector<HTMLButtonElement>(`[${GALLERY_LINK_ATTRIBUTE}]`) ?? null;
+    const galleryButton: HTMLElement | null = items[index]?.querySelector<HTMLElement>(`[${GALLERY_LINK_ATTRIBUTE}]`) ?? null;
     const image: HTMLImageElement | null = galleryButton?.querySelector<HTMLImageElement>('img') ?? null;
 
     if (galleryButton === null || image === null) {

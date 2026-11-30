@@ -480,6 +480,7 @@
     border-radius: 50%;
     border: 0;
     display: inline-flex;
+    flex-shrink: 0;
     height: $gallery-inline-button-size;
     justify-content: center;
     width: $gallery-inline-button-size;
