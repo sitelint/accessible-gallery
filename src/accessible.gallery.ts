@@ -22,8 +22,6 @@ const DEFAULT_NEXT_IMAGE_LABEL = 'Next image: {alt}';
 const DEFAULT_NAVIGATION_LABEL = 'Go to previous or next image';
 const DEFAULT_PREVIOUS_IMAGE = 'Previous';
 const DEFAULT_PREVIOUS_IMAGE_LABEL = 'Previous image: {alt}';
-const DEFAULT_SCROLL_NEXT_THUMBNAILS = 'Scroll thumbnails forward';
-const DEFAULT_SCROLL_PREVIOUS_THUMBNAILS = 'Scroll thumbnails backward';
 const DEFAULT_THUMBNAIL_LABEL = '{alt}, image {current} of {total}';
 const FALSE = 'false';
 const FIT_CAPTION_CLASS = 'accessible-gallery-inline__image--fit-caption';
@@ -313,7 +311,6 @@ export default class AccessibleGallery {
 
     scrollPreviousButton.type = 'button';
     scrollPreviousButton.className = 'accessible-gallery-inline__scroll-previous';
-    scrollPreviousButton.setAttribute(ARIA_LABEL, this.getLabel(config.scrollPreviousThumbnails, DEFAULT_SCROLL_PREVIOUS_THUMBNAILS));
     scrollPreviousButton.innerHTML = `${ARROW_LEFT_ICON}<span class="${VISUALLY_HIDDEN_CLASS}">${this.getLabel(config.previousImage, DEFAULT_PREVIOUS_IMAGE)}</span>`;
 
     const viewport: HTMLElement = document.createElement('div');
@@ -328,7 +325,6 @@ export default class AccessibleGallery {
 
     scrollNextButton.type = 'button';
     scrollNextButton.className = 'accessible-gallery-inline__scroll-next';
-    scrollNextButton.setAttribute(ARIA_LABEL, this.getLabel(config.scrollNextThumbnails, DEFAULT_SCROLL_NEXT_THUMBNAILS));
     scrollNextButton.innerHTML = `${ARROW_RIGHT_ICON}<span class="${VISUALLY_HIDDEN_CLASS}">${this.getLabel(config.nextImage, DEFAULT_NEXT_IMAGE)}</span>`;
 
     thumbnailsWrapper.appendChild(scrollPreviousButton);
@@ -600,8 +596,6 @@ export default class AccessibleGallery {
       nextImageLabel: DEFAULT_NEXT_IMAGE_LABEL,
       previousImage: DEFAULT_PREVIOUS_IMAGE,
       previousImageLabel: DEFAULT_PREVIOUS_IMAGE_LABEL,
-      scrollNextThumbnails: DEFAULT_SCROLL_NEXT_THUMBNAILS,
-      scrollPreviousThumbnails: DEFAULT_SCROLL_PREVIOUS_THUMBNAILS,
       thumbnailLabel: DEFAULT_THUMBNAIL_LABEL
     };
 

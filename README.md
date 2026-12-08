@@ -92,8 +92,6 @@ Optionally you may want to set custom messages, e.g. for localisation purpose. A
   "nextImageLabel": "Next image: {alt}",
   "previousImage": "Previous",
   "previousImageLabel": "Previous image: {alt}",
-  "scrollNextThumbnails": "Scroll thumbnails forward",
-  "scrollPreviousThumbnails": "Scroll thumbnails backward",
   "thumbnailLabel": "{alt}, image {current} of {total}"
 }
 ```
