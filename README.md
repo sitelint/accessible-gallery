@@ -21,25 +21,27 @@ npm install @sitelintcode/accessible-gallery --save
       data-accessible-gallery-config='{"closeButtonMessage":"Close gallery","galleryTitle":"Gallery of images in a modal dialog","loadingMessage":"The image is being loaded","nextImage":"Next","previousImage":"Previous"}'>
 
       <li class="accessible-gallery__item" data-accessible-gallery-item>
-        <a href="#no_image" data-accessible-gallery-link>
+        <a href="#no_image" data-src="#no_image" data-accessible-gallery-link>
           <img loading="lazy" alt="Placeholder" data-accessible-gallery-item-caption="Caption to be displayed in gallery as figcaption" data-accessible-gallery-thumbnail="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAAXNSR0IArs4c6QAAAA1JREFUGFdjOHPmzH8ACDADZKt3GNsAAAAASUVORK5CYII=" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAAXNSR0IArs4c6QAAAA1JREFUGFdjOHPmzH8ACDADZKt3GNsAAAAASUVORK5CYII=">
         </a>
       </li>
 
       <li class="accessible-gallery__item" data-accessible-gallery-item>
-        <a href="images/castelmezzano-1979546_1920.jpeg" data-accessible-gallery-link>
+        <a href="images/castelmezzano-1979546_1920.jpeg" data-src="images/castelmezzano-1979546_1920.jpeg" data-accessible-gallery-link>
           <img loading="lazy" alt="Castelmezzano by night" src="images/castelmezzano-1979546_1920_thumbnail.jpeg" data-accessible-gallery-thumbnail="images/castelmezzano-1979546_1920_thumbnail.jpeg">
         </a>
       </li>
 
       <li class="accessible-gallery__item" data-accessible-gallery-item>
-        <a href="images/sunset-3325080_1920.jpeg" data-accessible-gallery-link>
+        <a href="images/sunset-3325080_1920.jpeg" data-src="images/sunset-3325080_1920.jpeg" data-accessible-gallery-link>
           <img loading="lazy" alt="Sunset in mountains" src="images/sunset-3325080_1920_thumbnail.jpeg" data-accessible-gallery-thumbnail="images/sunset-3325080_1920_thumbnail.jpeg">
         </a>
       </li>
 
   </ul>
 ```
+
+`data-src` is the large image displayed by the modal and inline galleries. It must be present on every `data-accessible-gallery-link` unless the image `src` is a `data:` URL; without it the gallery renders an empty large image. The link's `href` is not used as a `data-src` fallback.
 
 3. Use:
 
@@ -139,7 +141,7 @@ The legacy `data-accessible-gallery-inline` attribute and config value `"inline"
 1. Large image fitted inside a configurable figure, with previous and next navigation and image count.
 2. One-row scrollable thumbnails with scroll controls.
 3. Thumbnail selection updates the large image and selected state.
-4. Roving keyboard focus and screen-reader position labels.
+4. All thumbnails are keyboard focusable; arrow keys, `Home`, and `End` also move between them. Selected thumbnails expose a screen-reader position label.
 5. `fitCaptionToImageWidth` (config attribute) makes the inline `figcaption` width match the rendered image width. Enabled by default; set it to `false` in `data-accessible-gallery-config` to opt out.
 
 ## Contributing
