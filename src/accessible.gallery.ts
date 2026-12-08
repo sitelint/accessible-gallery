@@ -22,7 +22,7 @@ const DEFAULT_NEXT_IMAGE_LABEL = 'Next image: {alt}';
 const DEFAULT_NAVIGATION_LABEL = 'Go to previous or next image';
 const DEFAULT_PREVIOUS_IMAGE = 'Previous';
 const DEFAULT_PREVIOUS_IMAGE_LABEL = 'Previous image: {alt}';
-const DEFAULT_THUMBNAIL_LABEL = '{alt}, image {current} of {total}';
+const DEFAULT_THUMBNAILS_LABEL = 'Thumbnails';
 const FALSE = 'false';
 const FIT_CAPTION_CLASS = 'accessible-gallery-inline__image--fit-caption';
 const GALLERY_ACTIVE_CLASS = 'accessible-gallery-active';
@@ -303,9 +303,10 @@ export default class AccessibleGallery {
     nav.appendChild(count);
     nav.appendChild(nextButton);
 
-    const thumbnailsWrapper: HTMLElement = document.createElement('div');
+    const thumbnailsWrapper: HTMLElement = document.createElement('nav');
 
     thumbnailsWrapper.className = 'accessible-gallery-inline__thumbnails';
+    thumbnailsWrapper.setAttribute(ARIA_LABEL, this.getLabel(config.inlineGalleryThumbnailsLabel, DEFAULT_THUMBNAILS_LABEL));
 
     const scrollPreviousButton: HTMLButtonElement = document.createElement('button');
 
@@ -346,7 +347,7 @@ export default class AccessibleGallery {
     this.inlineRoots.set(container, root);
     this.inlineCurrentIndex.set(container, 0);
 
-    this.renderInlineThumbnails(container, thumbnailsList, config);
+    this.renderInlineThumbnails(container, thumbnailsList);
 
     const thumbButtons: NodeListOf<HTMLButtonElement> = thumbnailsList.querySelectorAll<HTMLButtonElement>('button');
 
@@ -425,7 +426,7 @@ export default class AccessibleGallery {
     this.modalInnerContainer.appendChild(this.loadingMessageContainer);
   }
 
-  private createThumbnail(target: HTMLElement | null, list: HTMLElement, image: HTMLImageElement, index: number): void {
+  private createThumbnail(target: HTMLElement | null, list: HTMLElement, image: HTMLImageElement): void {
     const thumbnailSrc: string | null = image.getAttribute(GALLERY_THUMBNAIL_ATTRIBUTE);
     const caption: string | null = image.getAttribute(GALLERY_CAPTION_ATTRIBUTE);
     const galleryLinkButton: HTMLElement | null = image.closest(`[${GALLERY_LINK_ATTRIBUTE}]`);
@@ -437,7 +438,6 @@ export default class AccessibleGallery {
     const li: HTMLElement = document.createElement('li');
     const button: HTMLButtonElement = document.createElement('button');
     const img: HTMLImageElement = document.createElement('img');
-    const config: IAccessibleGalleryConfig = this.getGalleryConfig();
     const isSelected: boolean = target !== null && galleryLinkButton.dataset.accessibleGalleryLinkId === target.dataset.accessibleGalleryLinkId;
 
     button.dataset.src = image.src;
@@ -447,11 +447,6 @@ export default class AccessibleGallery {
     img.src = thumbnailSrc.length > 0 ? thumbnailSrc : image.src;
     img.alt = `${image.alt} thumbnail`;
 
-    button.setAttribute(ARIA_LABEL, this.formatTemplate(this.getLabel(config.thumbnailLabel, DEFAULT_THUMBNAIL_LABEL), {
-      alt: image.alt,
-      current: index + 1,
-      total: this.allGalleryItems.length
-    }));
     button.setAttribute(ARIA_CURRENT, isSelected ? TRUE : FALSE);
 
     if (caption !== null && caption.length > 0) {
@@ -596,7 +591,7 @@ export default class AccessibleGallery {
       nextImageLabel: DEFAULT_NEXT_IMAGE_LABEL,
       previousImage: DEFAULT_PREVIOUS_IMAGE,
       previousImageLabel: DEFAULT_PREVIOUS_IMAGE_LABEL,
-      thumbnailLabel: DEFAULT_THUMBNAIL_LABEL
+      inlineGalleryThumbnailsLabel: DEFAULT_THUMBNAILS_LABEL
     };
 
     if (this.galleryContainer === null) {
@@ -1025,7 +1020,7 @@ export default class AccessibleGallery {
     button.removeEventListener('click', handler);
   }
 
-  private renderInlineThumbnail(container: HTMLElement, list: HTMLElement, config: IAccessibleGalleryConfig, item: HTMLElement, index: number): void {
+  private renderInlineThumbnail(container: HTMLElement, list: HTMLElement, item: HTMLElement, index: number): void {
     const galleryButton: HTMLElement | null = item.querySelector<HTMLElement>(`[${GALLERY_LINK_ATTRIBUTE}]`);
     const image: HTMLImageElement | null = galleryButton?.querySelector<HTMLImageElement>('img') ?? null;
 
@@ -1043,13 +1038,7 @@ export default class AccessibleGallery {
     button.dataset.index = globalThis.String(index);
 
     img.src = thumbnailSrc !== null && thumbnailSrc.length > 0 ? thumbnailSrc : image.src;
-    img.alt = '';
-
-    button.setAttribute(ARIA_LABEL, this.formatTemplate(this.getLabel(config.thumbnailLabel, DEFAULT_THUMBNAIL_LABEL), {
-      alt: image.alt,
-      current: index + 1,
-      total: this.getInlineItems(container).length
-    }));
+    img.alt = `${image.alt} thumbnail`;
 
     button.appendChild(img);
     li.appendChild(button);
@@ -1058,14 +1047,14 @@ export default class AccessibleGallery {
     button.addEventListener('click', this.handleInlineThumbnailSelect.bind(this, container, index));
   }
 
-  private renderInlineThumbnails(container: HTMLElement, list: HTMLElement, config: IAccessibleGalleryConfig): void {
+  private renderInlineThumbnails(container: HTMLElement, list: HTMLElement): void {
     const items: HTMLElement[] = this.getInlineItems(container);
 
     if (this.hasItems(items) === false) {
       return;
     }
 
-    items.forEach(this.renderInlineThumbnail.bind(this, container, list, config));
+    items.forEach(this.renderInlineThumbnail.bind(this, container, list));
   }
 
   private setCursorToProgress(): void {

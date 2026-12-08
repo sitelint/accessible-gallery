@@ -92,7 +92,7 @@ Optionally you may want to set custom messages, e.g. for localisation purpose. A
   "nextImageLabel": "Next image: {alt}",
   "previousImage": "Previous",
   "previousImageLabel": "Previous image: {alt}",
-  "thumbnailLabel": "{alt}, image {current} of {total}"
+  "inlineGalleryThumbnailsLabel": "Image thumbnails"
 }
 ```
 **Note**: above config is being stored as a valid JSON string under attribute `data-accessible-gallery-config`.
