@@ -23,6 +23,8 @@ const DEFAULT_NAVIGATION_LABEL = 'Go to previous or next image';
 const DEFAULT_PREVIOUS_IMAGE = 'Previous';
 const DEFAULT_PREVIOUS_IMAGE_LABEL = 'Previous image: {alt}';
 const DEFAULT_THUMBNAILS_LABEL = 'Thumbnails';
+const DEFAULT_SCROLL_PREVIOUS_DISABLED = 'No more thumbnails backward';
+const DEFAULT_SCROLL_NEXT_DISABLED = 'No more thumbnails forward';
 const FALSE = 'false';
 const FIT_CAPTION_CLASS = 'accessible-gallery-inline__image--fit-caption';
 const GALLERY_ACTIVE_CLASS = 'accessible-gallery-active';
@@ -375,8 +377,23 @@ export default class AccessibleGallery {
     scrollNextButton.addEventListener('click', handleScrollNext);
 
     const updateScrollState = (): void => {
-      scrollPreviousButton.disabled = viewport.scrollLeft <= 0;
-      scrollNextButton.disabled = viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 1;
+      const isPreviousDisabled = viewport.scrollLeft <= 0;
+      const isNextDisabled = viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 1;
+
+      scrollPreviousButton.disabled = isPreviousDisabled;
+      scrollNextButton.disabled = isNextDisabled;
+
+      if (isPreviousDisabled) {
+        scrollPreviousButton.setAttribute(ARIA_LABEL, this.getLabel(config.inlineGalleryScrollPreviousDisabledLabel, DEFAULT_SCROLL_PREVIOUS_DISABLED));
+      } else {
+        scrollPreviousButton.removeAttribute(ARIA_LABEL);
+      }
+
+      if (isNextDisabled) {
+        scrollNextButton.setAttribute(ARIA_LABEL, this.getLabel(config.inlineGalleryScrollNextDisabledLabel, DEFAULT_SCROLL_NEXT_DISABLED));
+      } else {
+        scrollNextButton.removeAttribute(ARIA_LABEL);
+      }
     };
 
     viewport.addEventListener('scroll', updateScrollState);
@@ -591,7 +608,9 @@ export default class AccessibleGallery {
       nextImageLabel: DEFAULT_NEXT_IMAGE_LABEL,
       previousImage: DEFAULT_PREVIOUS_IMAGE,
       previousImageLabel: DEFAULT_PREVIOUS_IMAGE_LABEL,
-      inlineGalleryThumbnailsLabel: DEFAULT_THUMBNAILS_LABEL
+      inlineGalleryThumbnailsLabel: DEFAULT_THUMBNAILS_LABEL,
+      inlineGalleryScrollPreviousDisabledLabel: DEFAULT_SCROLL_PREVIOUS_DISABLED,
+      inlineGalleryScrollNextDisabledLabel: DEFAULT_SCROLL_NEXT_DISABLED
     };
 
     if (this.galleryContainer === null) {

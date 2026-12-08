@@ -17,4 +17,6 @@ export interface IAccessibleGalleryConfig {
   previousImage: string;
   previousImageLabel?: string;
   inlineGalleryThumbnailsLabel?: string;
+  inlineGalleryScrollPreviousDisabledLabel?: string;
+  inlineGalleryScrollNextDisabledLabel?: string;
 }
