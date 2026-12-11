@@ -519,7 +519,6 @@ export default class AccessibleGallery {
 
     const image: HTMLImageElement | null = imageContainer.querySelector('img');
     const caption: HTMLElement | null = imageContainer.querySelector('figcaption');
-    const actions: HTMLElement | null = imageContainer.querySelector<HTMLElement>('.accessible-gallery-inline__actions');
 
     if (fitCaption === false) {
       imageContainer.classList.remove(FIT_CAPTION_CLASS);
@@ -527,7 +526,7 @@ export default class AccessibleGallery {
       imageContainer.classList.add(FIT_CAPTION_CLASS);
     }
 
-    if (image === null || (fitCaption === false && actions === null)) {
+    if (image === null || fitCaption === false || caption === null) {
       const existingStyle: HTMLStyleElement | undefined = this.inlineCaptionStyles.get(imageContainer);
 
       if (existingStyle !== undefined) {
@@ -539,12 +538,9 @@ export default class AccessibleGallery {
     }
 
     const captionClass: string = CommonUtilities.createUniqueDOMId('accessible_gallery_caption_fit');
-    const actionsSelector: string = `[id="${imageContainer.id}"] > .accessible-gallery-inline__actions`;
 
-    if (fitCaption !== false && caption !== null) {
-      caption.id = captionClass;
-      caption.classList.add(captionClass);
-    }
+    caption.id = captionClass;
+    caption.classList.add(captionClass);
 
     let captionStyle: HTMLStyleElement | undefined = this.inlineCaptionStyles.get(imageContainer);
 
@@ -563,17 +559,8 @@ export default class AccessibleGallery {
       const renderedImageWidth: number = imageAspectRatio > 0
         ? globalThis.Math.min(imageRect.width, imageRect.height * imageAspectRatio)
         : imageRect.width;
-      const rules: string[] = [];
 
-      if (fitCaption !== false && caption !== null) {
-        rules.push(`.${captionClass} { width: ${renderedImageWidth}px; }`);
-      }
-
-      if (actions !== null) {
-        rules.push(`${actionsSelector} { width: ${renderedImageWidth}px; }`);
-      }
-
-      styleElement.textContent = rules.join('\n');
+      styleElement.textContent = `.${captionClass} { width: ${renderedImageWidth}px; }`;
     };
 
     const ResizeObserverConstructor: typeof ResizeObserver | undefined = globalThis.ResizeObserver;

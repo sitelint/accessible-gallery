@@ -388,12 +388,13 @@
     display: flex;
     justify-content: space-between;
     left: 50%;
+    max-width: 100%;
     padding-inline: 0.5rem;
     pointer-events: none;
     position: absolute;
     top: 0;
     transform: translateX(-50%);
-    width: 100%;
+    width: var(--accessible-gallery-figure-width);
     z-index: 1;
   }
 
