@@ -182,7 +182,7 @@ export default class AccessibleGallery {
     gallery.querySelectorAll<HTMLElement>(`[${GALLERY_LINK_ATTRIBUTE}]`).forEach(this.registerGalleryLink.bind(this));
   }
 
-  private createFigureWithImage(image: HTMLImageElement, altSource: string | undefined, appendTarget: Element, imageId: string | null): void {
+  private createFigureWithImage(image: HTMLImageElement, altSource: string | undefined, appendTarget: Element, imageId: string | null, showCaption = true): void {
     globalThis.clearTimeout(this.showLoadingMessageTimeout);
 
     const existingFigure: Element | null = appendTarget.querySelector('figure');
@@ -199,20 +199,24 @@ export default class AccessibleGallery {
     const explicitCaption: string = image.getAttribute(GALLERY_CAPTION_ATTRIBUTE)?.trim() ?? '';
     const hasExplicitCaption: boolean = explicitCaption.length > 0;
     const caption: string = hasExplicitCaption ? explicitCaption : alt.trim();
+    const renderCaption: boolean = showCaption && caption.length > 0;
     const isInlineImage: boolean = this.isInlineImage(image.src);
 
     if (imageId !== null) {
       this.imageReference.id = imageId;
     }
 
-    this.imageReference.alt = hasExplicitCaption ? alt : '';
+    this.imageReference.alt = renderCaption && hasExplicitCaption === false ? '' : alt;
     this.imageReference.src = isInlineImage ? image.src : (altSource ?? '');
 
     this.figureReference.appendChild(this.imageReference);
 
-    this.figCaptionReference = document.createElement('figcaption');
-    this.figCaptionReference.textContent = caption;
-    this.figureReference.appendChild(this.figCaptionReference);
+    if (renderCaption) {
+      this.figCaptionReference = document.createElement('figcaption');
+      this.figCaptionReference.textContent = caption;
+      this.figureReference.appendChild(this.figCaptionReference);
+    }
+
     appendTarget.appendChild(this.figureReference);
 
     this.modalInnerContainer = appendTarget instanceof HTMLElement ? appendTarget : null;
@@ -610,7 +614,8 @@ export default class AccessibleGallery {
       previousImageLabel: DEFAULT_PREVIOUS_IMAGE_LABEL,
       inlineGalleryThumbnailsLabel: DEFAULT_THUMBNAILS_LABEL,
       inlineGalleryScrollPreviousDisabledLabel: DEFAULT_SCROLL_PREVIOUS_DISABLED,
-      inlineGalleryScrollNextDisabledLabel: DEFAULT_SCROLL_NEXT_DISABLED
+      inlineGalleryScrollNextDisabledLabel: DEFAULT_SCROLL_NEXT_DISABLED,
+      inlineGalleryCaption: false
     };
 
     if (this.galleryContainer === null) {
@@ -1329,7 +1334,7 @@ export default class AccessibleGallery {
       return;
     }
 
-    this.createFigureWithImage(image, galleryButton.dataset.src, imageContainer, 'accessible_gallery_inline_image');
+    this.createFigureWithImage(image, galleryButton.dataset.src, imageContainer, 'accessible_gallery_inline_image', config.inlineGalleryCaption ?? false);
     this.fitInlineCaptionToImage(imageContainer);
 
     this.setInlineCount(count, index + 1, items.length, this.getLabel(config.imageCountLabel, DEFAULT_IMAGE_COUNT_LABEL));

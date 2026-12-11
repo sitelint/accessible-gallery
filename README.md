@@ -62,7 +62,7 @@ npm install @sitelintcode/accessible-gallery --save
 3. The gallery should be fully responsive and adapt to all viewport sizes.
 4. Gallery supports [base64 encoded images](https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/Data_URLs). Example: `src="data:image/png;base64,..."`.
 5. The left/right swipe gesture is supported. Very useful on mobile devices.
-6. When `data-accessible-gallery-item-caption` is missing or empty, the image `alt` becomes the `figcaption` text and the rendered image gets `alt=""` to avoid duplicate screen-reader announcements.
+6. When a `figcaption` is rendered and `data-accessible-gallery-item-caption` is missing or empty, the image `alt` becomes the `figcaption` text and the rendered image gets `alt=""` to avoid duplicate screen-reader announcements. Inline captions are controlled by `inlineGalleryCaption`.
 
 ### Technical
 
@@ -92,6 +92,7 @@ Optionally you may want to set custom messages, e.g. for localisation purpose. A
   "nextImageLabel": "Next image: {alt}",
   "previousImage": "Previous",
   "previousImageLabel": "Previous image: {alt}",
+  "inlineGalleryCaption": false,
   "inlineGalleryThumbnailsLabel": "Thumbnails",
   "inlineGalleryScrollPreviousDisabledLabel": "No more thumbnails backward",
   "inlineGalleryScrollNextDisabledLabel": "No more thumbnails forward"
@@ -142,7 +143,8 @@ The legacy `data-accessible-gallery-inline` attribute and config value `"inline"
 2. One-row scrollable thumbnails with scroll controls.
 3. Thumbnail selection updates the large image and selected state.
 4. All thumbnails are keyboard focusable; arrow keys, `Home`, and `End` also move between them. Selected thumbnails expose a screen-reader position label.
-5. `fitCaptionToImageWidth` (config attribute) makes the inline `figcaption` width match the rendered image width. Enabled by default; set it to `false` in `data-accessible-gallery-config` to opt out.
+5. `inlineGalleryCaption` (config attribute) controls whether the inline `figcaption` is rendered. Disabled by default; set it to `true` in `data-accessible-gallery-config` to show captions.
+6. `fitCaptionToImageWidth` (config attribute) makes the inline `figcaption` width match the rendered image width. Enabled by default; set it to `false` in `data-accessible-gallery-config` to opt out.
 
 ## Contributing
 

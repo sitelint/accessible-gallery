@@ -10,6 +10,7 @@ export interface IAccessibleGalleryConfig {
   imageHeight?: string;
   imageWidth?: string;
   inline?: boolean;
+  inlineGalleryCaption?: boolean;
   loadingMessage: string;
   navigationLabel?: string;
   nextImage: string;
