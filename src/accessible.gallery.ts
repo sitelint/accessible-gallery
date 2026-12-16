@@ -465,8 +465,9 @@ export default class AccessibleGallery {
     button.type = 'button';
     button.dataset.accessibleGalleryLinkId = galleryLinkButton.dataset.accessibleGalleryLinkId;
 
-    img.src = thumbnailSrc.length > 0 ? thumbnailSrc : image.src;
+    img.loading = 'lazy';
     img.alt = `${image.alt} thumbnail`;
+    img.src = thumbnailSrc.length > 0 ? thumbnailSrc : image.src;
 
     button.setAttribute(ARIA_CURRENT, isSelected ? TRUE : FALSE);
 
@@ -1048,8 +1049,9 @@ export default class AccessibleGallery {
     button.className = INLINE_THUMBNAIL_CLASS;
     button.dataset.index = globalThis.String(index);
 
-    img.src = thumbnailSrc !== null && thumbnailSrc.length > 0 ? thumbnailSrc : image.src;
+    img.loading = 'lazy';
     img.alt = `${image.alt} thumbnail`;
+    img.src = thumbnailSrc !== null && thumbnailSrc.length > 0 ? thumbnailSrc : image.src;
 
     button.appendChild(img);
     li.appendChild(button);
