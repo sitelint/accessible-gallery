@@ -4,7 +4,6 @@ import styles from '../dist/styles.bundle.css';
 import type { IAccessibleGalleryConfig } from './interfaces/gallery.interfaces';
 import { CommonUtilities } from './utilities/common.utilities';
 
-const ARIA_ATOMIC = 'aria-atomic';
 const ARIA_CURRENT = 'aria-current';
 const ARIA_HIDDEN = 'aria-hidden';
 const ARIA_LABEL = 'aria-label';
@@ -59,6 +58,20 @@ const SHOW_LOADING_DELAY_MS = 1000;
 const STYLE_ID = 'accessible_gallery_styles';
 const TRUE = 'true';
 const VISUALLY_HIDDEN_CLASS = 'visually-hidden';
+
+const createElementFromHTML = <K extends keyof HTMLElementTagNameMap>(tagName: K, html: string): HTMLElementTagNameMap[K] => {
+  const template: HTMLTemplateElement = document.createElement('template');
+
+  template.innerHTML = html;
+
+  const element: Element | null = template.content.firstElementChild;
+
+  if (element === null || element.tagName.toLowerCase() !== tagName) {
+    throw new Error(`Expected ${tagName} element`);
+  }
+
+  return element as HTMLElementTagNameMap[K];
+};
 
 export default class AccessibleGallery {
   private allGalleryItems: HTMLElement[];
@@ -191,9 +204,9 @@ export default class AccessibleGallery {
       existingFigure.remove();
     }
 
-    this.figureReference = document.createElement('figure');
+    this.figureReference = createElementFromHTML('figure', '<figure></figure>');
     this.figCaptionReference = null;
-    this.imageReference = document.createElement('img');
+    this.imageReference = createElementFromHTML('img', '<img loading="lazy">');
 
     const alt: string = image.getAttribute('alt') ?? '';
     const explicitCaption: string = image.getAttribute(GALLERY_CAPTION_ATTRIBUTE)?.trim() ?? '';
@@ -212,7 +225,7 @@ export default class AccessibleGallery {
     this.figureReference.appendChild(this.imageReference);
 
     if (renderCaption) {
-      this.figCaptionReference = document.createElement('figcaption');
+      this.figCaptionReference = createElementFromHTML('figcaption', '<figcaption></figcaption>');
       this.figCaptionReference.textContent = caption;
       this.figureReference.appendChild(this.figCaptionReference);
     }
@@ -245,15 +258,40 @@ export default class AccessibleGallery {
     this.galleryContainer = container;
 
     const config: IAccessibleGalleryConfig = this.getGalleryConfig();
-    const root: HTMLElement = document.createElement('section');
+    const root: HTMLElement = createElementFromHTML('section', `
+      <section class="accessible-gallery-inline">
+        <div class="accessible-gallery-inline__image">
+          <nav class="accessible-gallery-inline__actions">
+            <button type="button" class="accessible-gallery-inline__previous-image">${ARROW_LEFT_ICON}</button>
+            <span class="accessible-gallery-inline__count" aria-live="polite" aria-atomic="${TRUE}"></span>
+            <button type="button" class="accessible-gallery-inline__next-image">${ARROW_RIGHT_ICON}</button>
+          </nav>
+        </div>
+        <nav class="accessible-gallery-inline__thumbnails">
+          <button type="button" class="accessible-gallery-inline__scroll-previous">${ARROW_LEFT_ICON}<span class="${VISUALLY_HIDDEN_CLASS}"></span></button>
+          <div class="accessible-gallery-inline__thumbnails-viewport"><ul></ul></div>
+          <button type="button" class="accessible-gallery-inline__scroll-next">${ARROW_RIGHT_ICON}<span class="${VISUALLY_HIDDEN_CLASS}"></span></button>
+        </nav>
+      </section>`);
 
-    root.className = 'accessible-gallery-inline';
     root.id = CommonUtilities.createUniqueDOMId('accessible_gallery_inline');
     root.setAttribute(ARIA_LABEL, this.getLabel(config.galleryLabel, DEFAULT_GALLERY_LABEL));
 
-    const imageContainer: HTMLElement = document.createElement('div');
+    const imageContainer: HTMLElement | null = root.querySelector<HTMLElement>('.accessible-gallery-inline__image');
+    const nav: HTMLElement | null = root.querySelector<HTMLElement>('.accessible-gallery-inline__actions');
+    const previousButton: HTMLButtonElement | null = root.querySelector<HTMLButtonElement>('.accessible-gallery-inline__previous-image');
+    const count: HTMLElement | null = root.querySelector<HTMLElement>('.accessible-gallery-inline__count');
+    const nextButton: HTMLButtonElement | null = root.querySelector<HTMLButtonElement>('.accessible-gallery-inline__next-image');
+    const thumbnailsWrapper: HTMLElement | null = root.querySelector<HTMLElement>('.accessible-gallery-inline__thumbnails');
+    const scrollPreviousButton: HTMLButtonElement | null = root.querySelector<HTMLButtonElement>('.accessible-gallery-inline__scroll-previous');
+    const viewport: HTMLElement | null = root.querySelector<HTMLElement>('.accessible-gallery-inline__thumbnails-viewport');
+    const thumbnailsList: HTMLElement | null = viewport?.querySelector<HTMLElement>('ul') ?? null;
+    const scrollNextButton: HTMLButtonElement | null = root.querySelector<HTMLButtonElement>('.accessible-gallery-inline__scroll-next');
 
-    imageContainer.className = 'accessible-gallery-inline__image';
+    if (imageContainer === null || nav === null || previousButton === null || count === null || nextButton === null || thumbnailsWrapper === null || scrollPreviousButton === null || viewport === null || thumbnailsList === null || scrollNextButton === null) {
+      return;
+    }
+
     imageContainer.id = CommonUtilities.createUniqueDOMId('accessible_gallery_inline_image_container');
 
     const normalizeSize = (value: string | number | null | undefined): string | null => {
@@ -279,68 +317,21 @@ export default class AccessibleGallery {
       imageContainer.style.setProperty('--accessible-gallery-figure-height', configHeight);
     }
 
-    const nav: HTMLElement = document.createElement('nav');
-
-    nav.className = 'accessible-gallery-inline__actions';
     nav.setAttribute(ARIA_LABEL, this.getLabel(config.navigationLabel, DEFAULT_NAVIGATION_LABEL));
-
-    const previousButton: HTMLButtonElement = document.createElement('button');
-
-    previousButton.type = 'button';
     previousButton.id = CommonUtilities.createUniqueDOMId('accessible_gallery_inline_previous_image');
-    previousButton.className = 'accessible-gallery-inline__previous-image';
-    previousButton.innerHTML = ARROW_LEFT_ICON;
-
-    const count: HTMLElement = document.createElement('span');
-
     count.id = CommonUtilities.createUniqueDOMId('accessible_gallery_inline_count');
-    count.className = 'accessible-gallery-inline__count';
-    count.setAttribute(ARIA_LIVE, 'polite');
-    count.setAttribute(ARIA_ATOMIC, TRUE);
-
-    const nextButton: HTMLButtonElement = document.createElement('button');
-
-    nextButton.type = 'button';
     nextButton.id = CommonUtilities.createUniqueDOMId('accessible_gallery_inline_next_image');
-    nextButton.className = 'accessible-gallery-inline__next-image';
-    nextButton.innerHTML = ARROW_RIGHT_ICON;
-
-    nav.appendChild(previousButton);
-    nav.appendChild(count);
-    nav.appendChild(nextButton);
-
-    const thumbnailsWrapper: HTMLElement = document.createElement('nav');
-
-    thumbnailsWrapper.className = 'accessible-gallery-inline__thumbnails';
     thumbnailsWrapper.setAttribute(ARIA_LABEL, this.getLabel(config.inlineGalleryThumbnailsLabel, DEFAULT_THUMBNAILS_LABEL));
+    const scrollPreviousButtonLabel: HTMLElement | null = scrollPreviousButton.querySelector<HTMLElement>(`.${VISUALLY_HIDDEN_CLASS}`);
+    const scrollNextButtonLabel: HTMLElement | null = scrollNextButton.querySelector<HTMLElement>(`.${VISUALLY_HIDDEN_CLASS}`);
 
-    const scrollPreviousButton: HTMLButtonElement = document.createElement('button');
+    if (scrollPreviousButtonLabel !== null) {
+      scrollPreviousButtonLabel.textContent = this.getLabel(config.previousImage, DEFAULT_PREVIOUS_IMAGE);
+    }
 
-    scrollPreviousButton.type = 'button';
-    scrollPreviousButton.className = 'accessible-gallery-inline__scroll-previous';
-    scrollPreviousButton.innerHTML = `${ARROW_LEFT_ICON}<span class="${VISUALLY_HIDDEN_CLASS}">${this.getLabel(config.previousImage, DEFAULT_PREVIOUS_IMAGE)}</span>`;
-
-    const viewport: HTMLElement = document.createElement('div');
-
-    viewport.className = 'accessible-gallery-inline__thumbnails-viewport';
-
-    const thumbnailsList: HTMLElement = document.createElement('ul');
-
-    viewport.appendChild(thumbnailsList);
-
-    const scrollNextButton: HTMLButtonElement = document.createElement('button');
-
-    scrollNextButton.type = 'button';
-    scrollNextButton.className = 'accessible-gallery-inline__scroll-next';
-    scrollNextButton.innerHTML = `${ARROW_RIGHT_ICON}<span class="${VISUALLY_HIDDEN_CLASS}">${this.getLabel(config.nextImage, DEFAULT_NEXT_IMAGE)}</span>`;
-
-    thumbnailsWrapper.appendChild(scrollPreviousButton);
-    thumbnailsWrapper.appendChild(viewport);
-    thumbnailsWrapper.appendChild(scrollNextButton);
-
-    imageContainer.appendChild(nav);
-    root.appendChild(imageContainer);
-    root.appendChild(thumbnailsWrapper);
+    if (scrollNextButtonLabel !== null) {
+      scrollNextButtonLabel.textContent = this.getLabel(config.nextImage, DEFAULT_NEXT_IMAGE);
+    }
 
     if (container.parentNode === null) {
       document.body.appendChild(root);
@@ -440,7 +431,7 @@ export default class AccessibleGallery {
       return;
     }
 
-    this.loadingMessageContainer = document.createElement('span');
+    this.loadingMessageContainer = createElementFromHTML('span', '<span></span>');
     this.loadingMessageContainer.setAttribute(ARIA_LIVE, 'polite');
     this.loadingMessageContainer.setAttribute('id', 'accessible_gallery_a11y');
 
@@ -456,16 +447,19 @@ export default class AccessibleGallery {
       return;
     }
 
-    const li: HTMLElement = document.createElement('li');
-    const button: HTMLButtonElement = document.createElement('button');
-    const img: HTMLImageElement = document.createElement('img');
+    const li: HTMLElement = createElementFromHTML('li', '<li><button type="button"><img loading="lazy"></button></li>');
+    const button: HTMLButtonElement | null = li.querySelector<HTMLButtonElement>('button');
+    const img: HTMLImageElement | null = li.querySelector<HTMLImageElement>('img');
     const isSelected: boolean = target !== null && galleryLinkButton.dataset.accessibleGalleryLinkId === target.dataset.accessibleGalleryLinkId;
+
+    if (button === null || img === null) {
+      return;
+    }
 
     button.dataset.src = image.src;
     button.type = 'button';
     button.dataset.accessibleGalleryLinkId = galleryLinkButton.dataset.accessibleGalleryLinkId;
 
-    img.loading = 'lazy';
     img.alt = `${image.alt} thumbnail`;
     img.src = thumbnailSrc.length > 0 ? thumbnailSrc : image.src;
 
@@ -475,8 +469,6 @@ export default class AccessibleGallery {
       img.dataset.accessibleGalleryItemCaption = caption;
     }
 
-    button.appendChild(img);
-    li.appendChild(button);
     list.appendChild(li);
   }
 
@@ -491,7 +483,7 @@ export default class AccessibleGallery {
       return;
     }
 
-    const thumbnailsList: HTMLElement = document.createElement('ul');
+    const thumbnailsList: HTMLElement = createElementFromHTML('ul', '<ul></ul>');
 
     thumbnails.forEach(this.createThumbnail.bind(this, target, thumbnailsList));
 
@@ -546,7 +538,7 @@ export default class AccessibleGallery {
     let captionStyle: HTMLStyleElement | undefined = this.inlineCaptionStyles.get(imageContainer);
 
     if (captionStyle === undefined) {
-      captionStyle = document.createElement('style');
+      captionStyle = createElementFromHTML('style', '<style></style>');
       captionStyle.id = CommonUtilities.createUniqueDOMId('accessible_gallery_caption_fit_styles');
       document.head.appendChild(captionStyle);
       this.inlineCaptionStyles.set(imageContainer, captionStyle);
@@ -908,7 +900,7 @@ export default class AccessibleGallery {
       return;
     }
 
-    const linkElement: HTMLLinkElement = document.createElement('link');
+    const linkElement: HTMLLinkElement = createElementFromHTML('link', '<link>');
 
     linkElement.rel = 'preload';
     linkElement.as = 'image';
@@ -1041,20 +1033,19 @@ export default class AccessibleGallery {
     }
 
     const thumbnailSrc: string | null = image.getAttribute(GALLERY_THUMBNAIL_ATTRIBUTE);
-    const li: HTMLElement = document.createElement('li');
-    const button: HTMLButtonElement = document.createElement('button');
-    const img: HTMLImageElement = document.createElement('img');
+    const li: HTMLElement = createElementFromHTML('li', `<li><button type="button" class="${INLINE_THUMBNAIL_CLASS}"><img loading="lazy"></button></li>`);
+    const button: HTMLButtonElement | null = li.querySelector<HTMLButtonElement>('button');
+    const img: HTMLImageElement | null = li.querySelector<HTMLImageElement>('img');
 
-    button.type = 'button';
-    button.className = INLINE_THUMBNAIL_CLASS;
+    if (button === null || img === null) {
+      return;
+    }
+
     button.dataset.index = globalThis.String(index);
 
-    img.loading = 'lazy';
     img.alt = `${image.alt} thumbnail`;
     img.src = thumbnailSrc !== null && thumbnailSrc.length > 0 ? thumbnailSrc : image.src;
 
-    button.appendChild(img);
-    li.appendChild(button);
     list.appendChild(li);
 
     button.addEventListener('click', this.handleInlineThumbnailSelect.bind(this, container, index));
@@ -1089,12 +1080,10 @@ export default class AccessibleGallery {
       }
     }
 
-    const hiddenSeparator: HTMLElement = document.createElement('span');
-
-    hiddenSeparator.className = VISUALLY_HIDDEN_CLASS;
+    const hiddenSeparator: HTMLElement = createElementFromHTML('span', `<span class="${VISUALLY_HIDDEN_CLASS}"></span>`);
     hiddenSeparator.textContent = separator;
 
-    const visibleSeparator: HTMLElement = document.createElement('span');
+    const visibleSeparator: HTMLElement = createElementFromHTML('span', '<span></span>');
 
     visibleSeparator.setAttribute(ARIA_HIDDEN, TRUE);
     visibleSeparator.textContent = '/';
@@ -1149,7 +1138,7 @@ export default class AccessibleGallery {
       return;
     }
 
-    const modalDialog: HTMLDialogElement = document.createElement('dialog');
+    const modalDialog: HTMLDialogElement = createElementFromHTML('dialog', '<dialog></dialog>');
     const existingElement: HTMLElement | null = document.getElementById(MODAL_ID);
     const existingModalDialog: HTMLDialogElement | null = existingElement instanceof HTMLDialogElement ? existingElement : null;
     const thumbnailImage: HTMLImageElement | null = target.querySelector('img');
@@ -1163,7 +1152,7 @@ export default class AccessibleGallery {
 
     modalDialog.innerHTML = `
       <h2 class="${VISUALLY_HIDDEN_CLASS}" id="${MODAL_HEADING_ID}"></h2>
-      <nav id="${MODAL_ACTIONS_ID}" class="accessible-gallery-modal__actions" aria-label="${navigationLabel}">
+      <nav id="${MODAL_ACTIONS_ID}" class="accessible-gallery-modal__actions">
         <button type="button" class="accessible-gallery-modal__previous-image" id="${MODAL_PREVIOUS_BUTTON_ID}">
           <span><small class="${VISUALLY_HIDDEN_CLASS}"></small></span>
         </button>
@@ -1189,6 +1178,7 @@ export default class AccessibleGallery {
       return;
     }
 
+    modalActionsContainer.setAttribute(ARIA_LABEL, navigationLabel);
     modalActionsContainer.style.zIndex = globalThis.String(highestZIndex + 1);
 
     const setButtonZIndex = (button: HTMLButtonElement): void => {
@@ -1225,11 +1215,13 @@ export default class AccessibleGallery {
       existingModalDialog.remove();
     }
 
-    this.closeModalButton = document.createElement('button');
+    this.closeModalButton = createElementFromHTML('button', `<button type="button" id="${MODAL_CLOSE_BUTTON_ID}" class="accessible-gallery-modal__close-button"><span><small class="${VISUALLY_HIDDEN_CLASS}"></small></span></button>`);
     this.closeModalButton.type = 'button';
-    this.closeModalButton.id = MODAL_CLOSE_BUTTON_ID;
-    this.closeModalButton.className = 'accessible-gallery-modal__close-button';
-    this.closeModalButton.innerHTML = `<span><small class="${VISUALLY_HIDDEN_CLASS}">${galleryConfig.closeButtonMessage}</small></span>`;
+    const closeButtonLabel: HTMLElement | null = this.closeModalButton.querySelector<HTMLElement>('small');
+
+    if (closeButtonLabel !== null) {
+      closeButtonLabel.textContent = galleryConfig.closeButtonMessage;
+    }
 
     modalDialog.appendChild(this.closeModalButton);
     document.body.appendChild(modalDialog);

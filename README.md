@@ -41,6 +41,8 @@ npm install @sitelintcode/accessible-gallery --save
   </ul>
 ```
 
+Add `loading="lazy"` directly to each source `<img>` in the page markup. Setting it from JavaScript after the browser has started loading the image cannot defer that initial request. Images created by the gallery are marked lazy before their source is assigned.
+
 `data-src` is the large image displayed by the modal and inline galleries. It must be present on every `data-accessible-gallery-link` unless the image `src` is a `data:` URL; without it the gallery renders an empty large image. The link's `href` is not used as a `data-src` fallback.
 
 3. Use:
